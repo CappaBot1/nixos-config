@@ -100,6 +100,9 @@
       pkgs.wakeonlan
     ];
 
+    # the prebuilt SQLite that @db/sqlite downloads crashes on NixOS
+    environment.DENO_SQLITE_PATH = "${pkgs.sqlite.out}/lib/libsqlite3.so";
+
     serviceConfig = {
       Type = "simple";
       User = "whipstaff";
