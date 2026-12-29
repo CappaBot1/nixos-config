@@ -56,6 +56,16 @@
     ];
   };
 
+  # Announce this machine on the local network as rpi.local (mDNS)
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true; # let the pi look up other .local names too
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
+    };
+  };
+
   # Set your time zone.
   # time.timeZone = "Europe/Amsterdam";
 
