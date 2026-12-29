@@ -21,6 +21,7 @@
         ./hosts/rpi
         ./hosts/rpi/cloudflare-tunnel.nix
         ./hosts/rpi/whipstaff.nix
+        ./hosts/rpi/pi-mcp.nix
 
         ./users/cappabot.nix
 

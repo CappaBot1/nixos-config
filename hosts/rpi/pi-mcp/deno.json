@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "dev": "PI_MCP_DEV_NO_AUTH=1 deno run --allow-net=127.0.0.1:56703 --allow-env=PI_MCP_PORT,PI_MCP_DEV_NO_AUTH,PI_MCP_ACCESS_TEAM_DOMAIN,PI_MCP_ACCESS_AUD --allow-sys=hostname,osUptime,loadavg,systemMemoryInfo --allow-run=df main.ts",
+    "test": "deno test auth_test.ts"
+  },
+  "imports": {
+    "@modelcontextprotocol/sdk/": "npm:/@modelcontextprotocol/sdk@1.32.3/",
+    "jose": "npm:jose@6",
+    "zod": "npm:zod@4"
+  }
+}
