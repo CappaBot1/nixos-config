@@ -22,6 +22,14 @@
 
   networking.hostName = "rpi"; # Define your hostname.
 
+  # 4 GiB swap file, so large builds don't run out of RAM
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 4 * 1024; # MiB
+    }
+  ];
+
   # make me a trusted user so I can compile from CameronThe3rd
   nix.settings.trusted-users = [ "cappabot" ];
 
