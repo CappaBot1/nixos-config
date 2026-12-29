@@ -80,6 +80,9 @@
       ];
       ExecStart = "${pkgs.deno}/bin/deno task start";
 
+      # the build in ExecStartPre can take longer than the default 90s after a reboot
+      TimeoutStartSec = "5min";
+
       Restart = "always";
       RestartSec = 5;
     };
