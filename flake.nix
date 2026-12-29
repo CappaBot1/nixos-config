@@ -47,6 +47,7 @@
 
             cappaos.nixosModules.base
             cappaos.nixosModules.base-graphical
+            cappaos.nixosModules.taskwarrior
             cappaos.nixosModules.flake-support
 
             cappaos.nixosModules.development
@@ -67,6 +68,7 @@
 
             cappaos.nixosModules.base
             cappaos.nixosModules.base-graphical
+            cappaos.nixosModules.taskwarrior
             cappaos.nixosModules.flake-support
             cappaos.nixosModules.development
             #cappaos.nixosModules.driftwm TODO: do this
@@ -91,6 +93,7 @@
 
             cappaos.nixosModules.base
             cappaos.nixosModules.base-graphical
+            cappaos.nixosModules.taskwarrior
             cappaos.nixosModules.flake-support
           ];
         };
@@ -129,6 +132,7 @@
 
             cappaos.nixosModules.base
             cappaos.nixosModules.base-graphical
+            cappaos.nixosModules.taskwarrior
             cappaos.nixosModules.flake-support
             cappaos.nixosModules.development
             cappaos.nixosModules.school
