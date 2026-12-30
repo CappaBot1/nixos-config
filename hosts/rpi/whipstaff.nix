@@ -104,6 +104,8 @@
 
     # the prebuilt SQLite that @db/sqlite downloads crashes on NixOS
     environment.DENO_SQLITE_PATH = "${pkgs.sqlite.out}/lib/libsqlite3.so";
+    # for the dashboard's restart button, allowed by the polkit rule below
+    environment.SYSTEMCTL = "/run/current-system/sw/bin/systemctl";
 
     serviceConfig = {
       Type = "simple";
@@ -130,6 +132,19 @@
 
     after = [ "whipstaff-deploy.service" ];
   };
+
+  # lets whipstaff restart itself (and pull new code), and nothing else
+  security.polkit.enable = true;
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.systemd1.manage-units" &&
+          action.lookup("unit") == "whipstaff-deploy.service" &&
+          action.lookup("verb") == "restart" &&
+          subject.user == "whipstaff") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 
   networking.firewall = {
     enable = true;
