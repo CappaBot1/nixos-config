@@ -37,12 +37,12 @@ in
       url = lib.mkOption {
         type = lib.types.str;
         default = "http://127.0.0.1:56701";
-        description = "Where the Whipstaff backend listens, for the wakeonlan tool.";
+        description = "Where the Whipstaff backend listens, for the Whipstaff tools.";
       };
       keyFile = lib.mkOption {
         type = lib.types.str; # a path type would copy the key into the world-readable store
         default = "/etc/pi-mcp/whipstaff-key";
-        description = "File on the Pi holding a Whipstaff dashboard key. Only root needs to read it.";
+        description = "File on the Pi holding a Whipstaff mcp key. Only root needs to read it.";
       };
     };
     tunnel = {

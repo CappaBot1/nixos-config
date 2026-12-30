@@ -2,7 +2,7 @@
 // function here and calling it from registerTools().
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { wake } from "./wakeonlan.ts";
+import { callTool, listTools, toolName } from "./whipstaff.ts";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 
@@ -60,6 +60,57 @@ function registerSayHello(server: McpServer) {
   );
 }
 
+type Extra = { authInfo?: { extra?: Record<string, unknown> } };
+const caller = (extra: Extra) => (extra.authInfo?.extra?.caller as string | undefined) ?? "unknown";
+
+const result = (r: { ok: boolean; message: string }) => ({ ...text(r.message), isError: !r.ok });
+
+function registerWhipstaff(server: McpServer) {
+  server.registerTool(
+    "whipstaff_list_tools",
+    {
+      title: "List Whipstaff tools",
+      description:
+        "List the tools of Whipstaff, the owner's home control system: each one's name, description, argument schema and whether it is read-only. The list changes as Whipstaff gets new features. Run one with whipstaff_call_tool.",
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+    },
+    async () => {
+      const reply = await listTools();
+      return result(
+        reply.ok ? { ok: true, message: JSON.stringify(reply.data, null, 2) } : reply,
+      );
+    },
+  );
+
+  server.registerTool(
+    "whipstaff_call_tool",
+    {
+      title: "Call a Whipstaff tool",
+      description:
+        "Run one of Whipstaff's tools. Call whipstaff_list_tools first to get the names and the arguments each one takes.",
+      inputSchema: {
+        name: z.string().regex(toolName).describe("Name of the tool"),
+        arguments: z.record(z.string(), z.unknown()).default({}).describe(
+          "Arguments matching the tool's inputSchema",
+        ),
+      },
+      annotations: { readOnlyHint: false },
+    },
+    async (
+      { name, arguments: args }: { name: string; arguments: Record<string, unknown> },
+      extra: Extra,
+    ) => {
+      const r = await callTool(name, args);
+      // not the arguments, they could be anything
+      console.log(
+        `[whipstaff_call_tool] from ${caller(extra)}: ${name}: ${r.ok ? "ok" : "failed"}`,
+      );
+      return result(r);
+    },
+  );
+}
+
 function registerWakeonlan(server: McpServer) {
   server.registerTool(
     "wakeonlan",
@@ -70,14 +121,10 @@ function registerWakeonlan(server: McpServer) {
       inputSchema: {},
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },
-    async (extra: { authInfo?: { extra?: Record<string, unknown> } }) => {
-      const who = (extra.authInfo?.extra?.caller as string | undefined) ?? "unknown";
-      const result = await wake(
-        Deno.env.get("PI_MCP_WHIPSTAFF_URL") ?? "http://127.0.0.1:56701",
-        Deno.env.get("PI_MCP_WHIPSTAFF_KEY_FILE"),
-      );
-      console.log(`[wakeonlan] from ${who}: ${result.message}`);
-      return { ...text(result.message), isError: !result.ok };
+    async (_args: unknown, extra: Extra) => {
+      const r = await callTool("wakeonlan", {});
+      console.log(`[wakeonlan] from ${caller(extra)}: ${r.message}`);
+      return result(r);
     },
   );
 }
@@ -86,4 +133,5 @@ export function registerTools(server: McpServer) {
   registerPiStatus(server);
   registerSayHello(server);
   registerWakeonlan(server);
+  registerWhipstaff(server);
 }

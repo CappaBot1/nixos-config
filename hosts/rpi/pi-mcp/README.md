@@ -7,17 +7,24 @@ Cloudflare Access checks the sign-in before anything reaches the Pi.
 Tools so far:
 - `pi_status`: read-only. Hostname, uptime, load, memory, free disk.
 - `say_hello`: prints a message in the service log, so you can watch it arrive.
-- `wakeonlan`: turns on the PC, through Whipstaff's `POST /wakeonlan`. Needs a
-  key, see below.
+- `whipstaff_list_tools`: read-only. The tools Whipstaff offers.
+- `whipstaff_call_tool`: runs one of those tools.
+- `wakeonlan`: turns on the PC, a shortcut to Whipstaff's tool of that name.
 
-Add a tool: write a `register...()` function in `tools.ts` and call it from
-`registerTools()`.
+The last three need a Whipstaff key, see below.
+
+A new feature for Whipstaff is a tool in Whipstaff itself (see its README), so
+it needs no change here. "Always allow" on `whipstaff_call_tool` also covers
+every tool added later.
+
+Add a tool to the Pi: write a `register...()` function in `tools.ts` and call it
+from `registerTools()`.
 
 ## 1. Try it on the PC first (no Cloudflare, no auth)
 
 ```sh
 deno task dev     # listens on 127.0.0.1:56703, Access check OFF
-deno task test    # checks the Access token check
+deno task test    # checks the Access token check and the Whipstaff tools
 npx @modelcontextprotocol/inspector   # connect to http://127.0.0.1:56703/mcp (Streamable HTTP)
 ```
 
@@ -56,21 +63,21 @@ working when Whipstaff is broken or stopped.
 Check it: `journalctl -fu pi-mcp`. A request that didn't come through
 Access gets 403.
 
-## The Whipstaff key (for `wakeonlan`)
+## The Whipstaff key
 
-On the Whipstaff dashboard's auth page, create a **dashboard** key named
-`pi-mcp`. Then, on the Pi, save it where only root can read it (paste the key,
-press Enter, then Ctrl-D):
+On the Whipstaff dashboard's auth page, create an **mcp** key named `pi-mcp`.
+Then, on the Pi, save it where only root can read it (paste the key, press
+Enter, then Ctrl-D):
 
 ```sh
 sudo install -D -m 600 /dev/stdin /etc/pi-mcp/whipstaff-key
 sudo systemctl restart pi-mcp
 ```
 
-A dashboard key can also manage other keys, so revoke it on the auth page if
-the Pi's MCP server is ever in doubt.
+An mcp key can only list and call Whipstaff's tools. Revoke it on the auth page
+if the Pi's MCP server is ever in doubt.
 
-To try the tool with `deno task dev`, put a key in `.dev-whipstaff-key` in this
+To try the tools with `deno task dev`, put a key in `.dev-whipstaff-key` in this
 folder (git ignores it). It needs Whipstaff's backend on `127.0.0.1:56701`.
 
 ## 4. Add it to Claude
