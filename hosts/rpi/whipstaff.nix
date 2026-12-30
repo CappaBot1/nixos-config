@@ -53,6 +53,8 @@
           git clone git@localhost:whipstaff
         else
           cd whipstaff
+          # deno rewrites the lockfile when it's out of date, which blocks the pull
+          git restore deno.lock
           git pull
         fi
       '';
