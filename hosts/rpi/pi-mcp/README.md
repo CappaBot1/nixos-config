@@ -7,6 +7,8 @@ Cloudflare Access checks the sign-in before anything reaches the Pi.
 Tools so far:
 - `pi_status`: read-only. Hostname, uptime, load, memory, free disk.
 - `say_hello`: prints a message in the service log, so you can watch it arrive.
+- `wakeonlan`: turns on the PC, through Whipstaff's `POST /wakeonlan`. Needs a
+  key, see below.
 
 Add a tool: write a `register...()` function in `tools.ts` and call it from
 `registerTools()`.
@@ -53,6 +55,23 @@ working when Whipstaff is broken or stopped.
 
 Check it: `journalctl -fu pi-mcp`. A request that didn't come through
 Access gets 403.
+
+## The Whipstaff key (for `wakeonlan`)
+
+On the Whipstaff dashboard's auth page, create a **dashboard** key named
+`pi-mcp`. Then, on the Pi, save it where only root can read it (paste the key,
+press Enter, then Ctrl-D):
+
+```sh
+sudo install -D -m 600 /dev/stdin /etc/pi-mcp/whipstaff-key
+sudo systemctl restart pi-mcp
+```
+
+A dashboard key can also manage other keys, so revoke it on the auth page if
+the Pi's MCP server is ever in doubt.
+
+To try the tool with `deno task dev`, put a key in `.dev-whipstaff-key` in this
+folder (git ignores it). It needs Whipstaff's backend on `127.0.0.1:56701`.
 
 ## 4. Add it to Claude
 

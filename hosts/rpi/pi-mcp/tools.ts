@@ -2,6 +2,7 @@
 // function here and calling it from registerTools().
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { wake } from "./wakeonlan.ts";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 
@@ -59,7 +60,30 @@ function registerSayHello(server: McpServer) {
   );
 }
 
+function registerWakeonlan(server: McpServer) {
+  server.registerTool(
+    "wakeonlan",
+    {
+      title: "Wake the PC",
+      description:
+        "Turn on the owner's PC by asking Whipstaff to send a Wake-on-LAN packet. Success means the packet was sent, not that the PC has finished booting.",
+      inputSchema: {},
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    },
+    async (extra: { authInfo?: { extra?: Record<string, unknown> } }) => {
+      const who = (extra.authInfo?.extra?.caller as string | undefined) ?? "unknown";
+      const result = await wake(
+        Deno.env.get("PI_MCP_WHIPSTAFF_URL") ?? "http://127.0.0.1:56701",
+        Deno.env.get("PI_MCP_WHIPSTAFF_KEY_FILE"),
+      );
+      console.log(`[wakeonlan] from ${who}: ${result.message}`);
+      return { ...text(result.message), isError: !result.ok };
+    },
+  );
+}
+
 export function registerTools(server: McpServer) {
   registerPiStatus(server);
   registerSayHello(server);
+  registerWakeonlan(server);
 }

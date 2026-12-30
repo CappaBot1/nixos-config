@@ -33,6 +33,18 @@ in
       type = lib.types.str;
       description = "AUD tag of the Cloudflare Access application for this hostname.";
     };
+    whipstaff = {
+      url = lib.mkOption {
+        type = lib.types.str;
+        default = "http://127.0.0.1:56701";
+        description = "Where the Whipstaff backend listens, for the wakeonlan tool.";
+      };
+      keyFile = lib.mkOption {
+        type = lib.types.str; # a path type would copy the key into the world-readable store
+        default = "/etc/pi-mcp/whipstaff-key";
+        description = "File on the Pi holding a Whipstaff dashboard key. Only root needs to read it.";
+      };
+    };
     tunnel = {
       id = lib.mkOption {
         type = lib.types.str;
@@ -61,19 +73,26 @@ in
         PI_MCP_PORT = toString cfg.port;
         PI_MCP_ACCESS_TEAM_DOMAIN = cfg.accessTeamDomain;
         PI_MCP_ACCESS_AUD = cfg.accessAud;
+        PI_MCP_WHIPSTAFF_URL = cfg.whipstaff.url;
+        PI_MCP_WHIPSTAFF_KEY_FILE = "%d/whipstaff-key"; # %d: the credentials folder
         DENO_DIR = "/var/lib/pi-mcp/deno"; # npm packages are cached here on first start
         DENO_NO_UPDATE_CHECK = "1";
       };
       serviceConfig = {
         ExecStart = lib.concatStringsSep " " [
           "${pkgs.deno}/bin/deno run --frozen --config ${cfg.src}/deno.json"
-          "--allow-net=127.0.0.1:${toString cfg.port},${cfg.accessTeamDomain}"
-          "--allow-env=PI_MCP_PORT,PI_MCP_DEV_NO_AUTH,PI_MCP_ACCESS_TEAM_DOMAIN,PI_MCP_ACCESS_AUD"
+          "--allow-net=127.0.0.1:${toString cfg.port},${cfg.accessTeamDomain},${lib.removePrefix "http://" cfg.whipstaff.url}"
+          "--allow-read=%d"
+          "--allow-env=PI_MCP_PORT,PI_MCP_DEV_NO_AUTH,PI_MCP_ACCESS_TEAM_DOMAIN,PI_MCP_ACCESS_AUD,PI_MCP_WHIPSTAFF_URL,PI_MCP_WHIPSTAFF_KEY_FILE"
           "--allow-sys=hostname,osUptime,loadavg,systemMemoryInfo"
           "--allow-run=df"
           "${cfg.src}/main.ts"
         ];
         DynamicUser = true;
+        # systemd reads the key as root and hands the service a private copy.
+        # SetCredential is the fallback, so a missing file doesn't stop the service.
+        LoadCredential = "whipstaff-key:${cfg.whipstaff.keyFile}";
+        SetCredential = "whipstaff-key:missing";
         StateDirectory = "pi-mcp";
         Restart = "on-failure";
         RestartSec = 5;

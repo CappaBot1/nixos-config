@@ -1,7 +1,7 @@
 {
   "tasks": {
-    "dev": "PI_MCP_DEV_NO_AUTH=1 deno run --allow-net=127.0.0.1:56703 --allow-env=PI_MCP_PORT,PI_MCP_DEV_NO_AUTH,PI_MCP_ACCESS_TEAM_DOMAIN,PI_MCP_ACCESS_AUD --allow-sys=hostname,osUptime,loadavg,systemMemoryInfo --allow-run=df main.ts",
-    "test": "deno test auth_test.ts"
+    "dev": "PI_MCP_DEV_NO_AUTH=1 PI_MCP_WHIPSTAFF_KEY_FILE=.dev-whipstaff-key deno run --allow-net=127.0.0.1:56703,127.0.0.1:56701 --allow-read=.dev-whipstaff-key --allow-env=PI_MCP_PORT,PI_MCP_DEV_NO_AUTH,PI_MCP_ACCESS_TEAM_DOMAIN,PI_MCP_ACCESS_AUD,PI_MCP_WHIPSTAFF_URL,PI_MCP_WHIPSTAFF_KEY_FILE --allow-sys=hostname,osUptime,loadavg,systemMemoryInfo --allow-run=df main.ts",
+    "test": "deno test --allow-net=127.0.0.1 --allow-read --allow-write auth_test.ts wakeonlan_test.ts"
   },
   "imports": {
     "@modelcontextprotocol/sdk/": "npm:/@modelcontextprotocol/sdk@1.32.3/",
