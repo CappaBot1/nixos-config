@@ -100,8 +100,9 @@
       pkgs.deno
       pkgs.bash
       pkgs.wakeonlan
-      # for the running commit on the dashboard's status page
+      # for the running and latest commits on the dashboard's status page
       pkgs.git
+      pkgs.openssh
     ];
 
     # the prebuilt SQLite that @db/sqlite downloads crashes on NixOS
