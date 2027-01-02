@@ -27,6 +27,7 @@
         ./users/cappabot.nix
 
         cappaos.nixosModules.base
+        cappaos.nixosModules.taskwarrior
         cappaos.nixosModules.flake-support
       ];
 
