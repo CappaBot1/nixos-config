@@ -45,6 +45,12 @@ in
         description = "File on the Pi holding a Whipstaff mcp key. Only root needs to read it.";
       };
     };
+    pcAddress = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "192.168.1.20";
+      description = "IP address or host name of the PC that pc_online pings.";
+    };
     tunnel = {
       id = lib.mkOption {
         type = lib.types.str;
@@ -68,7 +74,10 @@ in
       wantedBy = [ "multi-user.target" ];
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];
-      path = [ pkgs.coreutils ]; # df, for pi_status
+      path = [
+        pkgs.coreutils # df, for pi_status
+        pkgs.iputils # ping, for pc_online
+      ];
       environment = {
         PI_MCP_PORT = toString cfg.port;
         PI_MCP_ACCESS_TEAM_DOMAIN = cfg.accessTeamDomain;
@@ -77,15 +86,17 @@ in
         PI_MCP_WHIPSTAFF_KEY_FILE = "%d/whipstaff-key"; # %d: the credentials folder
         DENO_DIR = "/var/lib/pi-mcp/deno"; # npm packages are cached here on first start
         DENO_NO_UPDATE_CHECK = "1";
+      } // lib.optionalAttrs (cfg.pcAddress != null) {
+        PI_MCP_PC_ADDRESS = cfg.pcAddress;
       };
       serviceConfig = {
         ExecStart = lib.concatStringsSep " " [
           "${pkgs.deno}/bin/deno run --frozen --config ${cfg.src}/deno.json"
           "--allow-net=127.0.0.1:${toString cfg.port},${cfg.accessTeamDomain},${lib.removePrefix "http://" cfg.whipstaff.url}"
           "--allow-read=%d"
-          "--allow-env=PI_MCP_PORT,PI_MCP_DEV_NO_AUTH,PI_MCP_ACCESS_TEAM_DOMAIN,PI_MCP_ACCESS_AUD,PI_MCP_WHIPSTAFF_URL,PI_MCP_WHIPSTAFF_KEY_FILE"
+          "--allow-env=PI_MCP_PORT,PI_MCP_DEV_NO_AUTH,PI_MCP_ACCESS_TEAM_DOMAIN,PI_MCP_ACCESS_AUD,PI_MCP_WHIPSTAFF_URL,PI_MCP_WHIPSTAFF_KEY_FILE,PI_MCP_PC_ADDRESS"
           "--allow-sys=hostname,osUptime,loadavg,systemMemoryInfo"
-          "--allow-run=df"
+          "--allow-run=df,ping"
           "${cfg.src}/main.ts"
         ];
         DynamicUser = true;

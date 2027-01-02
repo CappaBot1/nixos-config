@@ -2,6 +2,7 @@
 // function here and calling it from registerTools().
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { checkPc } from "./pc.ts";
 import { callTool, listTools, toolName } from "./whipstaff.ts";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
@@ -129,9 +130,39 @@ function registerWakeonlan(server: McpServer) {
   );
 }
 
+function registerPcOnline(server: McpServer) {
+  server.registerTool(
+    "pc_online",
+    {
+      title: "Is the PC online",
+      description:
+        "Check whether the owner's PC is online by pinging it. Read-only: sends no wake and saves nothing.",
+      inputSchema: z.strictObject({
+        wait_seconds: z.number().int().min(0).max(120).default(0).describe(
+          "0 pings once. Above 0, ping every 5 seconds until the PC answers or this long has passed.",
+        ),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ wait_seconds }: { wait_seconds: number }) => {
+      const r = await checkPc(wait_seconds);
+      if (!r.ok) return result(r);
+      return text(
+        [
+          `status: ${r.online ? "online" : "offline"}`,
+          ...(r.ms === null ? [] : [`round-trip: ${r.ms} ms`]),
+          `tries: ${r.tries}`,
+          `checked: ${r.checkedAt}`,
+        ].join("\n"),
+      );
+    },
+  );
+}
+
 export function registerTools(server: McpServer) {
   registerPiStatus(server);
   registerSayHello(server);
   registerWakeonlan(server);
+  registerPcOnline(server);
   registerWhipstaff(server);
 }

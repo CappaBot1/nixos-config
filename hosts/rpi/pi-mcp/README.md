@@ -9,9 +9,11 @@ Tools so far:
 - `say_hello`: prints a message in the service log, so you can watch it arrive.
 - `whipstaff_list_tools`: read-only. The tools Whipstaff offers.
 - `whipstaff_call_tool`: runs one of those tools.
+- `pc_online`: read-only. Pings the PC (`pcAddress` in `pi-mcp.nix`), and can
+  wait up to 120 s for it to answer.
 - `wakeonlan`: turns on the PC, a shortcut to Whipstaff's tool of that name.
 
-The last three need a Whipstaff key, see below.
+`whipstaff_list_tools`, `whipstaff_call_tool` and `wakeonlan` need a Whipstaff key, see below.
 
 A new feature for Whipstaff is a tool in Whipstaff itself (see its README), so
 it needs no change here. "Always allow" on `whipstaff_call_tool` also covers
